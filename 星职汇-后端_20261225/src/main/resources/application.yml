@@ -1,0 +1,74 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: xingzhihui
+
+  # ---------- MySQL（主机原生 MySQL 9.7，端口 3308） ----------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3308/xingzhihui?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: starjob
+    password: Starjob@123456
+
+  # ---------- Redis（缓存热门岗位、岗位详情、首页推荐结果） ----------
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 0
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 2
+
+  # ---------- RabbitMQ（异步站内通知，不阻塞审核页面） ----------
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: admin
+    password: Admin@123456
+    virtual-host: /
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: auto
+        retry:
+          enabled: true
+          max-attempts: 3
+
+# ---------- MyBatis-Plus ----------
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ---------- JWT ----------
+jwt:
+  secret: xingzhihui-secret-key-please-change-in-production-2026
+  expire-hours: 12
+
+# ---------- Dify（仅做辅助：安全问答 / 岗位润色 / 推荐理由；不参与审核决策、不直接改库） ----------
+dify:
+  base-url: http://localhost/v1
+  api-keys:
+    safety-assistant: app-starjob202612170000000001
+    polish-assistant: app-xxxxxxxx-polish
+    recommend-assistant: app-xxxxxxxx-recommend
+    # 混合智能推荐：规则召回候选后，由 Dify 工作流批量重排并生成理由；留空或 xxxx 时自动降级为规则排序
+    recommend-rank: app-EGek67JHoKQCFb6nIi2UZzxa
+  timeout-ms: 30000
+
+logging:
+  level:
+    com.starjob: debug
